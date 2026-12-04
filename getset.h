@@ -16,6 +16,7 @@
 #include "seta.h"
 #include "bsx.h"
 #include "msu1.h"
+#include "rt_write_watch.h"
 
 #define addCyclesInMemoryAccess \
 	if (!CPU.InDMAorHDMA) \
@@ -326,6 +327,7 @@ inline void S9xSetByte (uint8 Byte, uint32 Address)
 	if (SetAddress >= (uint8 *) CMemory::MAP_LAST)
 	{
 		*(SetAddress + (Address & 0xffff)) = Byte;
+		RT_WW_WROTE(SetAddress + (Address & 0xffff), 1, CPU.InDMAorHDMA ? RT_WW_DMA : 0);
 		addCyclesInMemoryAccess;
 		return;
 	}
@@ -466,6 +468,7 @@ inline void S9xSetWord (uint16 Word, uint32 Address, enum s9xwrap_t w = WRAP_NON
 	if (SetAddress >= (uint8 *) CMemory::MAP_LAST)
 	{
 		WRITE_WORD(SetAddress + (Address & 0xffff), Word);
+		RT_WW_WROTE(SetAddress + (Address & 0xffff), 2, CPU.InDMAorHDMA ? RT_WW_DMA : 0);
 		addCyclesInMemoryAccess_x2;
 		return;
 	}

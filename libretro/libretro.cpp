@@ -27,6 +27,7 @@
 #include <sys/types.h>
 #include <fcntl.h>
 #include "filter/snes_ntsc.h"
+#include "../rt_write_watch.h"
 
 #define RETRO_DEVICE_JOYPAD_MULTITAP ((1 << 8) | RETRO_DEVICE_JOYPAD)
 #define RETRO_DEVICE_LIGHTGUN_SUPER_SCOPE ((1 << 8) | RETRO_DEVICE_LIGHTGUN)
@@ -1388,6 +1389,24 @@ static void check_system_specs(void)
     /* TODO - might have to variably set performance level based on SuperFX/SA-1/etc */
     unsigned level = 12;
     environ_cb(RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL, &level);
+}
+
+/* retro-trainer's write-watch (rt_write_watch.h): watch the `len` bytes from `start`, a range of
+   what retro_get_memory_data hands out, calling `cb` for each write to one of them. A null `cb`
+   or a zero `len` ends the watch. Not part of the libretro API. */
+extern "C" RETRO_API void rt_write_watch(const uint8_t *start, size_t len, rt_write_watch_cb cb,
+                                         void *user)
+{
+    if (!cb || !len || !start)
+    {
+        rt_ww.cb = NULL;
+        rt_ww.lo = rt_ww.hi = 0;
+        return;
+    }
+    rt_ww.lo = (uintptr_t) start;
+    rt_ww.hi = (uintptr_t) start + len;
+    rt_ww.user = user;
+    rt_ww.cb = cb;
 }
 
 void retro_init(void)

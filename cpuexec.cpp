@@ -16,6 +16,9 @@
 #include "debug.h"
 #include "missing.h"
 #endif
+#include "rt_write_watch.h"
+
+struct rt_write_watch_state rt_ww;
 
 static inline void S9xReschedule (void);
 
@@ -168,6 +171,8 @@ void S9xMainLoop (void)
 				Opcodes = S9xOpcodesSlow;
 		}
 
+		if (rt_ww.cb)
+			rt_ww.pc = Registers.PBPC;
 		Registers.PCw++;
 		(*Opcodes[Op].S9xOpcode)();
 

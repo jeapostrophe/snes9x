@@ -212,6 +212,7 @@ void S9xDoAutoJoypad (void);
 
 #include "gfx.h"
 #include "memmap.h"
+#include "rt_write_watch.h"
 
 typedef struct
 {
@@ -573,6 +574,7 @@ static inline void REGISTER_2122 (uint8 Byte)
 static inline void REGISTER_2180 (uint8 Byte)
 {
 	Memory.RAM[PPU.WRAM++] = Byte;
+	RT_WW_WROTE(&Memory.RAM[PPU.WRAM - 1], 1, CPU.InDMAorHDMA ? RT_WW_DMA : 0);
 	PPU.WRAM &= 0x1ffff;
 }
 
