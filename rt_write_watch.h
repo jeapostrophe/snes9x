@@ -6,8 +6,7 @@
    write, with the byte's address, its new value, the address of the 65816 instruction that
    wrote it (bank:PC of its opcode) and `RT_WW_DMA` when a DMA channel wrote it (the PC is then
    the instruction running when the DMA ran). A stack push of an interrupt names the instruction
-   before it. With no watch set (the default, and `rt_write_watch(NULL, 0, NULL, NULL)`), every
-   write site costs one test of `rt_ww.cb`, and nothing the machine does changes. */
+   before it. A null `cb` or a zero `len` ends the watch. */
 #ifndef RT_WRITE_WATCH_H
 #define RT_WRITE_WATCH_H
 
@@ -36,8 +35,6 @@ extern struct rt_write_watch_state rt_ww;
 static inline void rt_ww_wrote_slow(const uint8_t *p, size_t n, uint32_t flags)
 {
 	uintptr_t a = (uintptr_t) p;
-	if (a + n <= rt_ww.lo || a >= rt_ww.hi)
-		return;
 	for (size_t i = 0; i < n; i++)
 		if (a + i >= rt_ww.lo && a + i < rt_ww.hi)
 			rt_ww.cb(rt_ww.user, p + i, p[i], rt_ww.pc, flags);

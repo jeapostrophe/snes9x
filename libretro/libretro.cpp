@@ -1391,21 +1391,20 @@ static void check_system_specs(void)
     environ_cb(RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL, &level);
 }
 
-/* retro-trainer's write-watch (rt_write_watch.h): watch the `len` bytes from `start`, a range of
-   what retro_get_memory_data hands out, calling `cb` for each write to one of them. A null `cb`
-   or a zero `len` ends the watch. Not part of the libretro API. */
+/* retro-trainer's write-watch: rt_write_watch.h. */
 extern "C" RETRO_API void rt_write_watch(const uint8_t *start, size_t len, rt_write_watch_cb cb,
                                          void *user)
 {
-    if (!cb || !len || !start)
+    if (!cb || !len)
     {
         rt_ww.cb = NULL;
-        rt_ww.lo = rt_ww.hi = 0;
         return;
     }
     rt_ww.lo = (uintptr_t) start;
     rt_ww.hi = (uintptr_t) start + len;
     rt_ww.user = user;
+    /* Until the next opcode fetch, the instruction the CPU resumes at. */
+    rt_ww.pc = Registers.PBPC;
     rt_ww.cb = cb;
 }
 
